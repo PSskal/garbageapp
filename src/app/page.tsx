@@ -1,65 +1,176 @@
-import Image from "next/image";
+"use client";
+
+import dynamic from "next/dynamic";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const MapComponent = dynamic(() => import("@/components/MapComponent"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[600px] bg-gray-100 flex items-center justify-center rounded-lg">
+      <p>Cargando mapa...</p>
+    </div>
+  ),
+});
 
 export default function Home() {
+  const depositPoints = [
+    {
+      id: 1,
+      name: "Parque Principal Av. Ejército",
+      lat: -13.5319,
+      lng: -71.9681,
+      address: "Av. Ejército cdra. 1",
+      types: ["Orgánico", "Reciclaje", "General"],
+      description: "Contenedores de separación completa",
+    },
+    {
+      id: 2,
+      name: "Mercado Ejército",
+      lat: -13.5335,
+      lng: -71.9695,
+      address: "Av. Ejército cdra. 3",
+      types: ["Orgánico", "General"],
+      description: "Tachos para residuos orgánicos y generales",
+    },
+    {
+      id: 3,
+      name: "Plaza Tupac Amaru",
+      lat: -13.5298,
+      lng: -71.9665,
+      address: "Av. Ejército altura Plaza Tupac Amaru",
+      types: ["Reciclaje"],
+      description: "Punto de acopio de reciclables",
+    },
+    {
+      id: 4,
+      name: "Centro de Salud Wanchaq",
+      lat: -13.5352,
+      lng: -71.971,
+      address: "Av. Ejército cdra. 5",
+      types: ["General", "Reciclaje"],
+      description: "Contenedores municipales",
+    },
+  ];
+
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case "Orgánico":
+        return "bg-green-500";
+      case "Reciclaje":
+        return "bg-blue-500";
+      case "General":
+        return "bg-gray-500";
+      default:
+        return "bg-gray-400";
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
+      <div className="mb-4 sm:mb-8 text-center">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-2 sm:mb-3">
+          Puntos de Depósito de Residuos
+        </h1>
+        <p className="text-lg text-gray-600">
+          Av. Ejército - Cusco | Encuentra los puntos más cercanos para
+          depositar tus residuos
+        </p>
+      </div>
+
+      <Tabs defaultValue="mapa" className="space-y-6">
+        <TabsList className="grid w-full max-w-md mx-auto grid-cols-2">
+          <TabsTrigger value="mapa">🗺️ Mapa</TabsTrigger>
+          <TabsTrigger value="lista">📋 Lista</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="mapa">
+          <Card>
+            <CardHeader>
+              <CardTitle>Mapa Interactivo</CardTitle>
+              <CardDescription>
+                Haz clic en los marcadores para ver detalles de cada punto
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <MapComponent points={depositPoints} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="lista">
+          <div className="grid gap-4 md:grid-cols-2">
+            {depositPoints.map((point) => (
+              <Card
+                key={point.id}
+                className="hover:shadow-lg transition-shadow"
+              >
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    📍 {point.name}
+                  </CardTitle>
+                  <CardDescription>{point.address}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-600 mb-3">
+                    {point.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {point.types.map((type) => (
+                      <Badge
+                        key={type}
+                        className={`${getTypeColor(type)} text-white`}
+                      >
+                        {type}
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      <Card className="mt-8 bg-linear-to-r from-green-50 to-blue-50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            💡 Consejos para el depósito correcto
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-2 text-sm">
+            <li className="flex items-start gap-2">
+              <span className="text-green-600 font-bold">✓</span>
+              <span>
+                <strong>Orgánicos:</strong> Restos de comida, cáscaras de
+                frutas, hojas
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-blue-600 font-bold">✓</span>
+              <span>
+                <strong>Reciclaje:</strong> Papel, cartón, plástico limpio,
+                vidrio, metal
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-gray-600 font-bold">✓</span>
+              <span>
+                <strong>General:</strong> Todo lo que no se puede reciclar ni es
+                orgánico
+              </span>
+            </li>
+          </ul>
+        </CardContent>
+      </Card>
     </div>
   );
 }
